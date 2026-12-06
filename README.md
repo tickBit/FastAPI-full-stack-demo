@@ -1,6 +1,6 @@
 # React (+ TypeScript + Vite) + Python FastAPI full-stack demo
 
-Picture gallery with pagination. 2 pictures / page. Token validation (check if it's expired) in the backend. Any server interaction from frontend logs the user out, if the token is expired...
+Picture gallery with pagination. 2 pictures / page.
 
 Some features:
 
@@ -38,16 +38,10 @@ Some features:
 
 ## Pictures
 
-Admin user view:
+Admin view:
 
-![PicShow_Admin_user_view](https://github.com/user-attachments/assets/37d423c8-b823-40b2-9801-792daf86baed)
+<img width="1920" height="878" alt="Gallery-admin-user" src="https://github.com/user-attachments/assets/49ad5efd-660b-4157-a14f-43344e9a1f48" />
 
+Normal logged-in user's view:
 
-Logged in user's (normal) view:
-
-![PicShow_Logged_in_users_view](https://github.com/user-attachments/assets/393cf61c-8140-4d98-a96f-29bf550780ce)
-
-
-Main view, when logged out:
-
-![PicShow_MainView_logged_out](https://github.com/user-attachments/assets/0debdad9-a874-4619-90fd-aac134a14795)
+<img width="1920" height="879" alt="Gallery-user-logged-in" src="https://github.com/user-attachments/assets/c042fe59-bbfe-4c1b-9d0a-39ad5efbf2e5" />
