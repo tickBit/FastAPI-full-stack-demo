@@ -58,7 +58,7 @@
 }
 
 .picture-details { padding: clamp(.85rem, 3vw, 1.5rem); }
-.picture-rating { display: flex; align-items: center; gap: .3rem; color: #96621f; }
+.picture-rating { display: flex; align-items: center; gap: .3rem; color: #f4ed26; }
 .picture-rating .disk { margin-left: .4rem; }
 .pic-description { color: var(--muted); overflow-wrap: anywhere; }
 .pic-description p { margin: .55rem 0 0; white-space: pre-wrap; }
