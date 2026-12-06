@@ -63,8 +63,8 @@ const Upload = () => {
     
     return (
         <>
-        <div>
-            <Header />
+        <Header />
+        <div className="upload-intro">
             <h2>Upload Page (admin only)</h2>
             <p>Here admin users can upload new pictures.</p>
         </div>

@@ -56,9 +56,9 @@ const MyChatbot = () => {
 	const settings = {
     isOpen: false,
     general: {
-      primaryColor: '#42b0c5',
-      secondaryColor: '#491d8d',
-      fontFamily: 'Arial, sans-serif',
+      primaryColor: '#773a47',
+      secondaryColor: '#5b2633',
+      fontFamily: 'system-ui, sans-serif',
       embedded: false
     },
 	header: {

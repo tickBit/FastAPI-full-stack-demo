@@ -12,15 +12,15 @@ const Login = () => {
     const navigate = useNavigate();
         
     const [status, setStatus] = React.useState("Waiting");
-    const [backgroundColor, setBackgroundColor] = React.useState("lightgrey");
+    const [tone, setTone] = React.useState("neutral");
 
     useEffect(() => {
         if (username === "") {
             setStatus("Logged out.");
-            setBackgroundColor("lightgrey");
+            setTone("neutral");
         } else {
             setStatus("Logged in.");
-            setBackgroundColor("lightgreen");
+            setTone("success");
         }
     }, [username]);
        
@@ -49,7 +49,7 @@ const Login = () => {
                 login(username, data.access_token, data.is_admin);
                 
                 setStatus("Login successful.");
-                setBackgroundColor("lightgreen");
+                setTone("success");
                 
                 navigate("/");
                 
@@ -58,12 +58,12 @@ const Login = () => {
     
             } else {
                 setStatus("Login failed. Check credentials.");
-                setBackgroundColor("red");
+                setTone("error");
             }
             
         } catch (error) {
             setStatus(error.response ? error.response.data.detail : "Error.");
-            setBackgroundColor("red");
+            setTone("error");
         }
         
         document.getElementById("username").value = "";
@@ -76,7 +76,7 @@ const Login = () => {
         <div className="login">
             <h2>Login Page</h2>
             
-            <div className="login-status" style={{ backgroundColor: backgroundColor }}>
+            <div className="login-status" data-tone={tone} role="status">
                 <div className="column">
                     <p>Status: </p>
                 </div>

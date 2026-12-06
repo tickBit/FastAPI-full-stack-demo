@@ -12,11 +12,9 @@ const Dialog = (props) => {
     
     return (
         <>
-            <div className="dialog" style={{backgroundColor: props.color}}>
+            <div className="dialog" style={{"--dialog-accent": props.color}}>
                 <h2>{props.title}</h2>
-                <br />
-                <br />
-                <button className="buttons" style={{backgroundColor: "blue"}} onClick={handleYes} >{props.ok}</button>
+                <button className="buttons" onClick={handleYes} >{props.ok}</button>
                 {props.no !== undefined ? <><button className="buttons" onClick={handleNo} >{props.no}</button></> : null}
             </div>
         </>

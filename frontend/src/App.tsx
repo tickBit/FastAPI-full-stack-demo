@@ -98,17 +98,20 @@ function App() {
     <>
       <div className='container'>
       <Header />
+        <main className="gallery">
+          <h2>Gallery</h2>
           <div className='container-pics'>
-            {images.length === 0 ? <> <p>No pictures available yet.</p> </> :
+            {images.length === 0 ? <p className="gallery-empty">No pictures available yet.</p> :
              <>
             {images.map((pic: { id: number; filename: string; title: string; description: string; average_rating: number, total_ratings: number }) => (
-              <div key={"a"+pic.id}>
+              <article className="picture-card" key={pic.id}>
                 {is_admin === 'True' ?
-                <div className="delete-pic" onClick={() => handleDelete(pic.id)}>Delete</div>
+                <button type="button" className="delete-pic" onClick={() => handleDelete(pic.id)}>Delete</button>
                 : <> {null} </>}
                 
                 <img src={`http://localhost:8000/media/images/${pic.filename}`} alt={pic.title} width="500" height="500" className='pic-image' />
 
+                <div className="picture-details">
                 <StarReviews value={pic.average_rating} totalRatings={pic.total_ratings} size={27} picId={pic.id} />
                 
                 {is_admin === 'True' ? <>
@@ -137,10 +140,12 @@ function App() {
               </>}
               
               </div>
+              </article>
             ))}
             </>
             }
-            
+          </div>
+          <nav className="pagination" aria-label="Gallery pages">
             { (page > 1 && page * 2 < count) &&
              (
               <>
@@ -154,7 +159,8 @@ function App() {
             {
              (2 * page - count > 0) && ( <Link onClick={() => setPage(page - 1)} to="">Prev</Link> )
             }
-          </div>
+          </nav>
+        </main>
           <MyChatbot />
       </div>
     </>

@@ -1,139 +1,187 @@
 :root {
-  font-family: system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
-
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  font-family: system-ui, sans-serif;
+  line-height: 1.55;
+  color: #252321;
+  background: #f7f5f0;
+  --paper: #fffdfa;
+  --ink: #252321;
+  --muted: #625a54;
+  --line: #ded7cf;
+  --accent: #773a47;
+  --accent-hover: #5b2633;
+  --gutter: clamp(1rem, 5vw, 4rem);
+  --content: 72rem;
 }
 
-.container-nav {
-  text-align: right;
-  padding: 0.5em;
-}
-
-.navigation a {
-  color: white;
-}
-
-.navigation a:hover {
-  color:yellow;
-}
-
-.navigation-admin a {
-  color:rgb(228, 145, 145);
-}
-
-.navigation-admin a:hover {
-  color:red;
-}
-
-.login-form {
-  width: 15%;
-  margin:auto;
-}
-
-.form-group {
-  text-align: left;
-  width: 100%;
-}
-
-input {
-  width: 100%;
-  padding-top: 0.2rem;
-  padding-bottom: 0.2rem;
-}
-
-.login-status {
-  display: flex;
-  flex-direction: row;
-  justify-content: space-between;
-  margin: auto;
-  width: 20%;
-  padding-left: 1rem;
-  padding-right: 1rem;
-  border-color: #1a1a1a;
-  border-style: groove;
-  border-radius: 1em;
-}
-
-.column {
-  flex: 1;
-}
-
-/* Responsive Styling */
-@media (max-width: 768px) {
-    .login-status {
-        flex-direction: column; /* Stack columns on smaller screens */
-    }
-}
-
-.buttons {
-  padding-top: 0.4rem;
-  padding-bottom: 0.4rem;
-  padding-left: 0.8rem;
-  padding-right: 0.8rem;
-  color:whitesmoke;
-  background-color: blue;
-  margin-top: 0.5rem;
-}
-
-.header {
-  background-color: #535bf2;
-  padding: 0.2em;
-}
-
-a {
-  margin-left: 1rem;
-  margin-right: 1rem;
-  font-weight: 500;
-}
+*, *::before, *::after { box-sizing: border-box; }
 
 body {
   margin: 0;
-  display: flex;
-  min-width: 320px;
   min-height: 100vh;
 }
 
-h1 {
-  color: aliceblue;
+#root {
+  min-height: 100vh;
+  padding-bottom: 5rem;
+  text-align: center;
 }
 
-button {
-  border-radius: 8px;
+a { color: var(--accent); text-underline-offset: .22em; }
+a:hover { color: var(--accent-hover); }
+
+:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+h1, h2 {
+  font-family: Georgia, serif;
+  font-weight: 400;
+  line-height: 1.08;
+  letter-spacing: -.035em;
+}
+
+h2 { font-size: clamp(2rem, 5vw, 3.25rem); }
+
+.header {
+  position: relative;
+  isolation: isolate;
+  padding-inline: var(--gutter);
+  color: #fff9f3;
+  background: #292326;
+  border-bottom: 3px solid #a56a73;
+  box-shadow: 0 8px 18px #2c172633, 0 2px 5px #2c17261f;
+  text-align: left;
+}
+
+.header-inner {
+  max-width: var(--content);
+  margin-inline: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding-block: 1.25rem;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.7rem, 4vw, 2.45rem);
+}
+
+.container-nav, .navigation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .3rem;
+}
+
+.container-nav a {
+  display: inline-block;
+  padding: .5rem .75rem;
+  border-radius: .4rem;
+  color: inherit;
+  font-size: .9rem;
+  text-decoration: none;
+}
+
+.container-nav a:hover, .container-nav a[aria-current="page"] {
+  background: #fff9f31a;
+}
+
+.navigation-admin a { color: #f4c2c8; }
+.admin-greeting { margin: 0 .75rem; color: #f4c2c8; font-size: .85rem; }
+
+.login > h2, .register > h2, .upload-intro > h2 {
+  margin: 0 0 1.4rem;
+}
+
+.login, .register, .upload-intro {
+  padding: clamp(2rem, 6vw, 4.5rem) var(--gutter) 0;
+}
+
+.upload-intro p { color: var(--muted); }
+
+.login-form, .upload {
+  width: min(100% - 2rem, 28rem);
+  margin: 1rem auto 0;
+  padding: clamp(1rem, 5vw, 2rem);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: .8rem;
+  box-shadow: 0 8px 24px #2923260a;
+  text-align: left;
+}
+
+.login .login-form { width: min(100%, 28rem); }
+.login-form > a { display: inline-block; margin-top: 1rem; }
+.form-group label { font-size: .9rem; font-weight: 650; }
+
+.form-group input, .form-group textarea, .pic-description textarea {
+  width: 100%;
+  margin: .35rem 0 .9rem;
+  padding: .65rem .75rem;
+  border: 1px solid #a99c98;
+  border-radius: .4rem;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+}
+
+textarea { resize: vertical; }
+
+.login-status {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .35rem;
+  width: min(100%, 28rem);
+  margin: 0 auto;
+  padding: .6rem 1rem;
+  border-radius: .4rem;
+  font-size: .9rem;
+}
+
+.login-status p { margin: 0; }
+.login-status[data-tone="neutral"] { background: #ebe6df; }
+.login-status[data-tone="success"] { background: #e3eee4; color: #25452c; }
+.login-status[data-tone="error"] { background: #f6e1e4; color: #732934; }
+
+.buttons {
+  padding: .65rem 1rem;
   border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  font-family: inherit;
-  background-color: #1a1a1a;
+  border-radius: .4rem;
+  background: var(--accent);
+  color: white;
+  font: inherit;
+  font-weight: 650;
   cursor: pointer;
-  transition: border-color 0.25s;
-}
-button:hover {
-  border-color: #646cff;
-}
-button:focus,
-button:focus-visible {
-  outline: 4px auto -webkit-focus-ring-color;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color: #213547;
-    background-color: #ffffff;
-  }
-  a:hover {
-    color: #747bff;
-  }
-  button {
-    background-color: #f9f9f9;
-  }
+.buttons:hover { background: var(--accent-hover); }
+
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  width: min(100% - 2rem, 25rem);
+  height: fit-content;
+  margin: auto;
+  padding: 1.75rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--dialog-accent, var(--accent));
+  border-radius: .8rem;
+  box-shadow: 0 0 0 100vmax #29232666, 0 18px 48px #29232633;
+}
+
+.dialog h2 { margin: 0 0 1rem; font-size: 1.8rem; }
+.dialog .buttons + .buttons { margin-left: .5rem; }
+.disk { cursor: pointer; }
+
+@media (max-width: 36rem) {
+  .header-inner { gap: .5rem; }
+  .container-nav a { padding-inline: .5rem; }
+  .container-nav { margin-inline: -.5rem; }
 }

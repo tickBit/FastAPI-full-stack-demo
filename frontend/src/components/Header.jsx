@@ -1,4 +1,4 @@
-import { Link } from "react-router";
+import { Link, NavLink } from "react-router";
 import { useAuth } from "../contexts/AuthContext";
 import '../index.css';
 
@@ -9,13 +9,15 @@ const Header = () => {
     const { isLoggedIn, logout, is_admin } = useAuth();
         
     return (
-        <div className="header">
-            <div className="container-nav">
+        <header className="header">
+          <div className="header-inner">
+            <h1>Picture show app</h1>
+            <nav className="container-nav" aria-label="Main navigation">
                 <div className="navigation">
-                    <Link to="/">Home</Link>
+                    <NavLink to="/" end>Home</NavLink>
                     {isLoggedIn === false ? <>
-                     <Link to="/login">Login</Link>
-                     <Link to="/register">Register</Link>
+                     <NavLink to="/login">Login</NavLink>
+                     <NavLink to="/register">Register</NavLink>
                      </>
                      :
                      <>
@@ -24,12 +26,12 @@ const Header = () => {
                     }
                 </div>
                 <div className="navigation-admin">
-                    <Link to="/upload">Upload (admin)</Link>
+                    <NavLink to="/upload">Upload (admin)</NavLink>
                 </div>
-                {isLoggedIn === true && is_admin === "True" ? <p style={{textAlign: "center"}}>Hello, admin.</p> : null}
-            </div>
-            <h1>Picture show app</h1>
-        </div>
+                {isLoggedIn === true && is_admin === "True" ? <p className="admin-greeting">Hello, admin.</p> : null}
+            </nav>
+          </div>
+        </header>
         
     )
 }
