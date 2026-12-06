@@ -1,5 +1,5 @@
 import React from 'react';
-import axios from 'axios';
+import { authApi } from '../utils/api';
 import { useNavigate } from 'react-router';
 import Dialog from './Dialog';
 import Header from './Header';
@@ -47,13 +47,12 @@ const Register = () => {
             return;
         }
         
-        await axios.post("http://localhost:8000/auth/register", {
+        await authApi.post("/register", {
             username: username,
             email: email,
             password: password
         },  {
-                headers: { "Content-Type": "application/json" },
-                withCredentials: false
+                headers: { "Content-Type": "application/json" }
                 }).then(response => {
                      
                         // admin users are created with separate script;

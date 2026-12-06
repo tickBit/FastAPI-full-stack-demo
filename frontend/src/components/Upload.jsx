@@ -1,5 +1,5 @@
 import { useAuth } from '../contexts/AuthContext';
-import axios from 'axios';
+import { api as axios } from '../utils/api';
 import Header from './Header';
 import React from 'react';
 import { useImage } from '../contexts/ImageContext';

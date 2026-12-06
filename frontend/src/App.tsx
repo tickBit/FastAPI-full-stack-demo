@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import axios from 'axios'
+import { api as axios } from './utils/api'
 import MyChatbot from './components/MyChatbot'
 import Header from './components/Header'
 import { useImage } from './contexts/ImageContext'
@@ -12,13 +12,12 @@ import { Link } from 'react-router';
 function App() {
 
   const { images, setImages } = useImage();
-  const { token, is_admin, logout } = useAuth();
+  const { token, is_admin } = useAuth();
   
   const [edit, setEdit] = React.useState(-1);
   const [description, setDescription] = React.useState("");
   const [page, setPage] = React.useState(1);
   const [count, setCount] = React.useState(0);
-  const [error, setError] = React.useState("");
   
   // save edited description to backend
   const handleSaveDescription = (id: number) => {
@@ -42,7 +41,7 @@ function App() {
       ));
     })
     .catch(err => {
-      setError(err.response.data.detail);
+      console.error('Description update failed:', err);
     });
   };
     setEdit(-1);
@@ -59,19 +58,14 @@ function App() {
       setImages(images.filter((img: { id: number; filename: string; title: string; description: string; }) => img.id !== id));
 
     }).catch(err => {
-      console.log(err)
-      setError(err.response.data.detail);
-      console.log(err);
+      console.error('Image deletion failed:', err);
     })
   };
       
   useEffect(() => {
-    console.log(error)
-    if (error === "Token expired") logout();
-    
     const fetchImages = async() => {
       
-      if (token !== null) {
+      if (token) {
         await axios.get(`http://localhost:8000/validate`, {
             headers: {
                 'Authorization': `Bearer ${token}`
@@ -81,7 +75,7 @@ function App() {
           console.log(resp);
         })
         .catch(err => {
-            if (err.response.data.detail) setError(err.response.data.detail);
+            console.error('Session validation failed:', err);
         });
       }
       
@@ -92,19 +86,13 @@ function App() {
         setCount(response.data[1].count);
       })
       .catch(err => {
-        try {
-          setError(err.response.data.detail);
-        } catch (err) {
-          console.log(err);
-        }
-        
         console.error('Error fetching images:', err);
       });
     }
 
     fetchImages();
     
-  }, [error, token, page, setImages, logout]);
+  }, [token, page, setImages]);
   
   return (
     <>

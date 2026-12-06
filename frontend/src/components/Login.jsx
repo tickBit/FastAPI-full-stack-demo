@@ -1,4 +1,4 @@
-import axios from "axios";
+import { authApi } from "../utils/api";
 import { Link } from "react-router";
 import Header from "./Header";
 import { useAuth } from "../contexts/AuthContext";
@@ -39,9 +39,8 @@ const Login = () => {
         
         try {
             
-            resp = await axios.post("http://localhost:8000/auth/login", params, {
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                withCredentials: false
+            resp = await authApi.post("/login", params, {
+                headers: { "Content-Type": "application/x-www-form-urlencoded" }
             });
         
             const data = resp.data;

@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import React from "react";
-import axios from 'axios';
+import { api as axios } from './api';
 import { useAuth } from '../contexts/AuthContext';
 
 const StarReviews = (props) => {
 
-    const { token, isLoggedIn, logout } = useAuth();
+    const { token, isLoggedIn } = useAuth();
         
     const [fullStars, setFullStars] = React.useState(0);
     const [halfStars, setHalfStars] = React.useState(0);
@@ -13,7 +13,6 @@ const StarReviews = (props) => {
     const [givenStars, setGivenStars] = React.useState(0.0);
     const [newAvg, setNewAvg] = React.useState(0);
     const [isReviewed, setIsReviewed] = React.useState(false);
-    const [error, setError] = React.useState("");
         
     function computeStars(value) {
         const full = Math.floor(value);
@@ -47,7 +46,6 @@ const StarReviews = (props) => {
             });
         })
         .catch(error => {
-          setError(error.response.data.detail);
           console.error('Error submitting rating:', error);
         });
         
@@ -81,7 +79,6 @@ const StarReviews = (props) => {
     
     useEffect(() => {
         
-        if (error === "Token expired") logout();
         
         const rating = newAvg === 0 ? props.value : newAvg;
         const { full, half, empty } = computeStars(rating);
@@ -90,7 +87,7 @@ const StarReviews = (props) => {
         setHalfStars(half);
         setEmptyStars(empty);
         
-    }, [error, props.value, newAvg]);
+    }, [props.value, newAvg]);
     
     return (
         <div value={props.value}>
