@@ -39,6 +39,14 @@ class Image(Base):
     )
 
 
+class RefreshSession(Base):
+    __tablename__ = "refresh_sessions"
+
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    expires_at: Mapped[int]
+
+
 class Rating(Base):
     __tablename__ = "rating"
 

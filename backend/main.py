@@ -1,7 +1,8 @@
 import uvicorn
-import math
+import hashlib
+import secrets
 import time
-from fastapi import FastAPI, Query, UploadFile, File, Depends, HTTPException, Form, status
+from fastapi import FastAPI, Query, UploadFile, File, Depends, HTTPException, Form, status, Request, Response
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 from sqlalchemy import func
@@ -10,11 +11,10 @@ import uuid
 from dotenv import load_dotenv
 from typing import Annotated
 from database import SessionLocal, engine
-from models import Base, User, Image, ImageOut, Rating, RatingOut
+from models import Base, User, Image, ImageOut, Rating, RatingOut, RefreshSession
 import crud
 from schemas import ImageBase, RatingCreate, UserCreate
-from datetime import timedelta
-from jose import JWTError, jwt
+from jose import ExpiredSignatureError, JWTError, jwt
 from fastapi.security import OAuth2PasswordBearer, OAuth2PasswordRequestForm
 from fastapi.middleware.cors import CORSMiddleware
 from pwdlib import PasswordHash
@@ -26,6 +26,10 @@ password_hash = PasswordHash.recommended()
 SECRET_KEY = os.getenv("SECRET_KEY")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 1
+REFRESH_SESSION_SECONDS = 7 * 24 * 60 * 60
+REFRESH_COOKIE = "picture_show_refresh"
+REFRESH_COOKIE_SECURE = os.getenv("REFRESH_COOKIE_SECURE", "false").lower() == "true"
+FRONTEND_ORIGINS = ["http://localhost:5173"]
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/auth/login")
 
@@ -35,7 +39,7 @@ app = FastAPI()
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],  # frontend origin
+    allow_origins=FRONTEND_ORIGINS,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -55,26 +59,59 @@ def get_db():
 def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
-def create_access_token(data: dict, expires_delta: timedelta | None = None):
-    to_encode = data.copy()
-    expire = round(time.time() * 1000) + ACCESS_TOKEN_EXPIRE_MINUTES * 60 * 1000
-    to_encode.update({"exp": expire})
-     
-    return jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+def access_token_response(user: User, response: Response):
+    response.headers["Cache-Control"] = "no-store"
+    payload = {
+        "sub": user.username,
+        "type": "access",
+        "exp": int(time.time()) + ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+    }
+    return {
+        "access_token": jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM),
+        "token_type": "bearer",
+        "is_admin": str(user.is_admin),
+    }
+
+
+def refresh_token_hash(token: str):
+    return hashlib.sha256(token.encode()).hexdigest()
+
+
+def check_auth_origin(request: Request):
+    origin = request.headers.get("origin")
+    if origin is not None and origin not in FRONTEND_ORIGINS:
+        raise HTTPException(403, "Invalid origin")
+
+
+def start_session(user: User, request: Request, response: Response, db: Session):
+    previous_token = request.cookies.get(REFRESH_COOKIE)
+    if previous_token:
+        db.query(RefreshSession).filter_by(token_hash=refresh_token_hash(previous_token)).delete()
+    now = int(time.time())
+    db.query(RefreshSession).filter(RefreshSession.expires_at <= now).delete()
+    token = secrets.token_urlsafe(32)
+    db.add(RefreshSession(
+        token_hash=refresh_token_hash(token),
+        user_id=user.id,
+        expires_at=now + REFRESH_SESSION_SECONDS,
+    ))
+    db.commit()
+    response.set_cookie(
+        REFRESH_COOKIE, token, max_age=REFRESH_SESSION_SECONDS,
+        httponly=True, secure=REFRESH_COOKIE_SECURE, samesite="strict", path="/auth",
+    )
+    return access_token_response(user, response)
 
 
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    
     try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        if (int(payload.get("exp")) < math.floor(time.time() * 1000)): raise HTTPException(status_code=401, detail="Token expired")
-    except jwt.ExpiredSignatureError:
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM], options={"require_exp": True})
+    except ExpiredSignatureError:
         raise HTTPException(status_code=401, detail="Token expired")
-    
-    try:
-        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-        username = payload.get("sub")
     except JWTError:
+        raise HTTPException(401, "Invalid token")
+    username = payload.get("sub")
+    if payload.get("type") != "access" or not username:
         raise HTTPException(401, "Invalid token")
 
     user = crud.get_user_by_username(db, username)
@@ -133,16 +170,8 @@ async def upload_image(
     return img
 
 @app.get("/validate", response_model=dict)
-def validate(token: str = Depends(oauth2_scheme)):
-
-    if (token):
-        try:
-            payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
-            if (int(payload.get("exp")) < math.floor(time.time() * 1000)): raise HTTPException(status_code=401, detail="Token expired")
-        except jwt.ExpiredSignatureError:
-            raise HTTPException(status_code=401, detail="Token expired")
-    
-    else:    return {"Response": "Ok"}
+def validate(user: User = Depends(get_current_user)):
+    return {"Response": "Ok", "is_admin": str(user.is_admin)}
 
 # ---------- USER: LIST IMAGES ----------
 @app.get("/images", response_model=list)
@@ -200,28 +229,56 @@ def get_ratings(image_id: int, db: Session = Depends(get_db)):
 
 
 @app.post("/auth/register", response_model=dict)
-def register_user(user: UserCreate, db: Session = Depends(get_db)):
+def register_user(user: UserCreate, request: Request, response: Response, db: Session = Depends(get_db)):
     """Public endpoint — creates regular user only (is_admin always False)."""
+    check_auth_origin(request)
     db_user = crud.get_user_by_email(db, user.email)
     if db_user:
         raise HTTPException(status_code=400, detail="Email already registered")
     
     new_user = crud.create_user(db, user.username, user.email, password_hash.hash(user.password), is_admin = False)
 
-    token = create_access_token({"sub": new_user.username})
-    
-    # don't return password hash and is_admin flag
-    return {"id": new_user.id, "email": new_user.email, "username": new_user.username, "token": token}
+    session = start_session(new_user, request, response, db)
+    return {
+        **session, "id": new_user.id, "email": new_user.email,
+        "username": new_user.username, "token": session["access_token"],
+    }
 
 @app.post("/auth/login", response_model=dict)
-def login(form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+def login(request: Request, response: Response, form: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    check_auth_origin(request)
     user = crud.get_user_by_username(db, form.username)
     
     if not user or not verify_password(form.password, user.password_hash):
         raise HTTPException(401, "Invalid credentials")
 
-    token = create_access_token({"sub": user.username})
-    return {"access_token": token, "token_type": "bearer", "is_admin": str(user.is_admin)}
+    return start_session(user, request, response, db)
+
+
+@app.post("/auth/refresh")
+def refresh(request: Request, response: Response, db: Session = Depends(get_db)):
+    check_auth_origin(request)
+    token = request.cookies.get(REFRESH_COOKIE)
+    session = db.get(RefreshSession, refresh_token_hash(token)) if token else None
+    if not session or session.expires_at <= int(time.time()):
+        raise HTTPException(401, "Session expired")
+    user = db.get(User, session.user_id)
+    if not user:
+        raise HTTPException(401, "Session expired")
+    return {**access_token_response(user, response), "username": user.username}
+
+
+@app.post("/auth/logout", status_code=204)
+def logout(request: Request, response: Response, db: Session = Depends(get_db)):
+    check_auth_origin(request)
+    token = request.cookies.get(REFRESH_COOKIE)
+    if token:
+        db.query(RefreshSession).filter_by(token_hash=refresh_token_hash(token)).delete()
+        db.commit()
+    response.delete_cookie(
+        REFRESH_COOKIE, path="/auth", secure=REFRESH_COOKIE_SECURE,
+        httponly=True, samesite="strict",
+    )
 
 @app.put("/update/{image_id}")
 def update_image(
